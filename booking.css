@@ -1,0 +1,221 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: #0b2418;
+  color: #f3f7f4;
+  padding: 16px;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 520px;
+  margin: 0 auto;
+  background: #123323;
+  border: 1px solid #24573e;
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #24573e;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.brand h1 {
+  font-size: 20px;
+  color: #f7c948;
+  letter-spacing: 0.5px;
+}
+
+.brand p {
+  font-size: 12px;
+  color: #bfe0ce;
+}
+
+.logout-btn {
+  background: #1e4d36;
+  color: #fff;
+  border: 1px solid #387a59;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.passenger-box {
+  background: #0d291c;
+  border: 1px solid #22523b;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.passenger-box span {
+  color: #f7c948;
+  font-weight: 600;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #d7ede1;
+}
+
+select,
+input {
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid #2e6b4d;
+  background: #0b2217;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.seat-section {
+  background: #0d291c;
+  border: 1px solid #22523b;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.seat-legend {
+  display: flex;
+  justify-content: space-around;
+  font-size: 12px;
+  margin-bottom: 12px;
+  color: #cde6d8;
+}
+
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.seat-btn {
+  padding: 10px 6px;
+  border-radius: 8px;
+  border: 1px solid #3c7d5d;
+  background: #16402c;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.seat-btn.selected {
+  background: #f7c948;
+  color: #111;
+  border-color: #f7c948;
+}
+
+.seat-btn.booked {
+  background: #5a2323;
+  border-color: #8b3636;
+  color: #f5b7b7;
+  cursor: not-allowed;
+}
+
+.summary-box {
+  background: #0d291c;
+  border: 1px solid #2c6649;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.total-fare {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f7c948;
+  margin-top: 6px;
+}
+
+.bkash-note {
+  background: rgba(226, 19, 110, 0.14);
+  border: 1px solid #e2136e;
+  color: #ffd1e6;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  background: #10b981;
+  color: #062116;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.status-msg {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  display: none;
+  line-height: 1.5;
+}
+
+.status-success {
+  display: block;
+  background: #12472f;
+  border: 1px solid #22a06b;
+  color: #d8ffed;
+}
+
+.status-error {
+  display: block;
+  background: #4d1919;
+  border: 1px solid #c94a4a;
+  color: #ffd6d6;
+}
+
+.my-bookings {
+  margin-top: 20px;
+  border-top: 1px solid #24573e;
+  padding-top: 14px;
+}
+
+.my-bookings h2 {
+  font-size: 16px;
+  color: #f7c948;
+  margin-bottom: 10px;
+}
+
+.ticket-card {
+  background: #0d291c;
+  border: 1px solid #23573e;
+  border-radius: 10px;
+  padding: 11px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+}
