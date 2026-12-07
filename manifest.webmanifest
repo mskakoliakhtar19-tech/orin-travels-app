@@ -1,0 +1,15 @@
+{
+  "name": "ORIN TRAVELS",
+  "short_name": "ORIN",
+  "description": "অরিন এখন হাতের মুঠোয়। Safe Journey... Always",
+  "lang": "bn-BD",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#073b2d",
+  "theme_color": "#073b2d",
+  "icons": [
+    {"src":"1796516596864.jpg","sizes":"any","type":"image/jpeg","purpose":"any maskable"}
+  ]
+}
