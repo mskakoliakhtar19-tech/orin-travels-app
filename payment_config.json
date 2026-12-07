@@ -1,0 +1,35 @@
+{
+  "activePaymentMode": "counter_pay_first",
+  "currency": "BDT",
+  "pendingCounterSetup": true,
+  "gateways": {
+    "counterPay": {
+      "enabled": true,
+      "labelBn": "কাউন্টার পে",
+      "labelEn": "Pay at Counter",
+      "requiresCounterConfirmation": true
+    },
+    "bkash": {
+      "enabled": false,
+      "labelBn": "বিকাশ",
+      "labelEn": "bKash",
+      "merchantOrCounterNumber": "",
+      "accountType": "merchant",
+      "requiresServerVerification": true
+    },
+    "sslcommerz": {
+      "enabled": false,
+      "labelBn": "কার্ড / মোবাইল ব্যাংকিং (SSLCommerz)",
+      "labelEn": "Card / Mobile Banking (SSLCommerz)",
+      "storeId": "",
+      "requiresServerVerification": true
+    },
+    "aamarpay": {
+      "enabled": false,
+      "labelBn": "aamarPay",
+      "labelEn": "aamarPay",
+      "storeId": "",
+      "requiresServerVerification": true
+    }
+  }
+}
