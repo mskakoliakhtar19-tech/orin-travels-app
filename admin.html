@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orin Travels — Control Room</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #051f15;
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+    }
+    .panel {
+      width: 100%;
+      max-width: 500px;
+      background: #0a3524;
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .head h2 { font-size: 17px; color: #fbbf24; }
+    .head a {
+      font-size: 12px;
+      color: #d1fae5;
+      text-decoration: none;
+      background: #134e36;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .card {
+      background: #062418;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .card h3 { font-size: 14px; color: #6ee7b7; margin-bottom: 8px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: #092e1f;
+      color: #fff;
+      font-size: 13px;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      background: #f59e0b;
+      color: #051f15;
+    }
+    .btn-green {
+      background: #10b981;
+      color: #042014;
+      margin-top: 6px;
+    }
+    .booking-item {
+      background: #092e1f;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .pending { background: rgba(251,191,36,0.2); color: #fde68a; }
+    .confirmed { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .cancelled { background: rgba(248,113,113,0.2); color: #fca5a5; }
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .small-btn {
+      flex: 1;
+      padding: 7px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .confirm-btn { background: #10b981; color: #042014; }
+    .cancel-btn { background: #ef4444; color: #ffffff; }
+    .notice {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="head">
+      <h2>অরিন অ্যাডমিন কন্ট্রোল</h2>
+      <a href="./booking.html">বুকিং স্ক্রিন</a>
+    </div>
+
+    <div id="gateBox" class="card">
+      <h3>নিরাপদ প্রবেশ</h3>
+      <div class="field">
+        <label>অ্যাডমিন কী / ইউজারনেম</label>
+        <input type="text" id="gateUser" placeholder="অ্যাডমিন আইডি দিন" />
+      </div>
+      <div class="field">
+        <label>সিকিউরিটি পাসকোড</label>
+        <input type="password" id="gatePass" placeholder="পাসকোড দিন" />
+      </div>
+      <button class="btn" onclick="unlockAdmin()">ভেরিফাই করুন</button>
+    </div>
+
+    <div id="adminBody" style="display:none;">
+      <div class="card">
+        <h3>বর্তমান অ্যাডমিন</h3>
+        <p id="currentOwnerText" style="font-size:13px; color:#fde68a;"></p>
+      </div>
+
+      <div class="card">
+        <h3>যাত্রীদের বুকিং তালিকা</h3>
+        <div id="bookingList">কোনো বুকিং পাওয়া যায়নি।</div>
+      </div>
+
+      <div class="card">
+        <h3>সিট প্রতি ভাড়া নির্ধারণ</h3>
+        <div class="field">
+          <label>নতুন ভাড়া (টাকা)</label>
+          <input type="number" id="fareInput" placeholder="যেমন: 800" />
+        </div>
+        <button class="btn btn-green" onclick="saveFare()">ভাড়া সেভ করুন</button>
+      </div>
+
+      <div class="card">
+        <h3>অ্যাডমিন মালিকানা হস্তান্তর (Transfer Admin)</h3>
+        <div class="field">
+          <label>নতুন অ্যাডমিন ইউজারনেম</label>
+          <input type="text" id="newAdminUser" placeholder="নতুন অ্যাডমিনের নাম/আইডি" />
+        </div>
+        <div class="field">
+          <label>নতুন অ্যাডমিন পাসকোড</label>
+          <input type="password" id="newAdminPass" placeholder="নতুন সিকিউরিটি পাসকোড" />
+        </div>
+        <button class="btn" onclick="transferAdmin()">নতুন অ্যাডমিনের কাছে হস্তান্তর করুন</button>
+      </div>
+    </div>
+
+    <div class="notice" id="adminNotice"></div>
+  </div>
+
+  <script>
+    const DEFAULT_ADMIN = { user: "Najmul", pass: "nadim&najmul" };
+
+    function getAdminCreds() {
+      const saved = localStorage.getItem("orin_admin_creds");
+      return saved ? JSON.parse(saved) : DEFAULT_ADMIN;
+    }
+
+    function showNotice(msg) {
+      const el = document.getElementById("adminNotice");
+      el.style.display = "block";
+      el.textContent = msg;
+    }
+
+    function renderBookings() {
+      const listEl = document.getElementById("bookingList");
+      const bookings = JSON.parse(localStorage.getItem("orin_bookings") || "[]");
+
+      if (!bookings.length) {
+        listEl.innerHTML = "<p style='font-size:12px; color:#cbd5e1;'>এখনো কোনো টিকিট বুক হয়নি।</p>";
+        return;
+      }
+
+      listEl.innerHTML = bookings.map((b, idx) => {
+        const statusClass = b.status === "Confirmed"
+          ? "confirmed"
+          : b.status === "Cancelled"
+          ? "cancelled"
+          : "pending";
+
+        return `
+          <div class="booking-item">
+            <strong>টিকিট: ${b.ticketCode}</strong> (${b.date || ""})<br />
+            যাত্রী: ${b.passengerName || "যাত্রী"} — ${b.passengerPhone || ""}<br />
+            রুট: ${b.route}<br />
+            সিট: <strong>${(b.seats || []).join(", ")}</strong> | ভাড়া: <strong>${b.totalFare} টাকা</strong> (${b.paymentMethod || "bKash"})<br />
+            <span class="badge ${statusClass}">${b.status || "Pending Verification"}</span>
+            <div class="action-row">
+              <button class="small-btn confirm-btn" onclick="updateBookingStatus(${idx}, 'Confirmed')">কনফার্ম</button>
+              <button class="small-btn cancel-btn" onclick="updateBookingStatus(${idx}, 'Cancelled')">বাতিল</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateBookingStatus(index, newStatus) {
+      const bookings = JSON.parse(localStorage.getItem("orin_bookings") || "[]");
+      if (!bookings[index]) return;
+      bookings[index].status = newStatus;
+      localStorage.setItem("orin_bookings", JSON.stringify(bookings));
+      renderBookings();
+      showNotice(`টিকিট ${bookings[index].ticketCode} এর স্ট্যাটাস '${newStatus}' করা হয়েছে।`);
+    }
+
+    function unlockAdmin() {
+      const u = document.getElementById("gateUser").value.trim();
+      const p = document.getElementById("gatePass").value;
+      const creds = getAdminCreds();
+
+      if (u === creds.user && p === creds.pass) {
+        document.getElementById("gateBox").style.display = "none";
+        document.getElementById("adminBody").style.display = "block";
+        document.getElementById("currentOwnerText").textContent = "সক্রিয় অ্যাডমিন: " + creds.user;
+        const currentFare = localStorage.getItem("orin_seat_fare") || "800";
+        document.getElementById("fareInput").value = currentFare;
+        renderBookings();
+        showNotice("অ্যাডমিন কন্ট্রোল আনলক হয়েছে।");
+      } else {
+        showNotice("অ্যাক্সেস অনুমোদিত নয়।");
+      }
+    }
+
+    function saveFare() {
+      const fare = Number(document.getElementById("fareInput").value);
+      if (!fare || fare < 50) {
+        showNotice("সঠিক ভাড়া লিখুন।");
+        return;
+      }
+      localStorage.setItem("orin_seat_fare", String(fare));
+      showNotice("নতুন সিট ভাড়া " + fare + " টাকা সেভ হয়েছে।");
+    }
+
+    function transferAdmin() {
+      const newUser = document.getElementById("newAdminUser").value.trim();
+      const newPass = document.getElementById("newAdminPass").value;
+      if (newUser.length < 3 || newPass.length < 6) {
+        showNotice("নতুন অ্যাডমিন আইডি (কমপক্ষে ৩ অক্ষর) ও পাসকোড (কমপক্ষে ৬ অক্ষর) দিন।");
+        return;
+      }
+      localStorage.setItem("orin_admin_creds", JSON.stringify({ user: newUser, pass: newPass }));
+      document.getElementById("currentOwnerText").textContent = "সক্রিয় অ্যাডমিন: " + newUser;
+      showNotice("অ্যাডমিন নিয়ন্ত্রণ '" + newUser + "'-এর কাছে হস্তান্তর সম্পন্ন হয়েছে।");
+    }
+  </script>
+</body>
+</html>
