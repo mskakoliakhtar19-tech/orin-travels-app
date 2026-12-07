@@ -3,241 +3,83 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orin Travels — Seat Booking</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: #062c1d;
-      color: #ffffff;
-      min-height: 100vh;
-      padding: 14px;
-      display: flex;
-      justify-content: center;
-    }
-    .wrap {
-      width: 100%;
-      max-width: 460px;
-      background: #0b3b28;
-      border-radius: 18px;
-      padding: 16px;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      margin-bottom: 14px;
-    }
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-left img {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #f59e0b;
-      background: #fff;
-    }
-    .brand-left h2 { font-size: 16px; }
-    .brand-left p { font-size: 11px; color: #fbbf24; }
-    .back-link {
-      color: #fde68a;
-      font-size: 12px;
-      text-decoration: none;
-      background: #134e36;
-      padding: 7px 10px;
-      border-radius: 8px;
-    }
-    .user-pill {
-      background: #062418;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      color: #a7f3d0;
-      margin-bottom: 14px;
-    }
-    .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 13px;
-      margin-bottom: 6px;
-      color: #d1fae5;
-    }
-    .field select, .field input {
-      width: 100%;
-      padding: 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #062418;
-      color: #ffffff;
-      font-size: 14px;
-    }
-    .seat-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 12px 0 16px;
-    }
-    .seat-btn {
-      padding: 10px 6px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #134e36;
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .seat-btn.selected {
-      background: #f59e0b;
-      color: #062c1d;
-      border-color: #fbbf24;
-    }
-    .summary-box {
-      background: #062418;
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    .confirm-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: #10b981;
-      color: #042014;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .receipt {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      font-size: 13px;
-      line-height: 1.65;
-      display: none;
-    }
-  </style>
+  <title>Orin Travels — টিকিট বুকিং</title>
+  <link rel="stylesheet" href="./booking.css" />
 </head>
 <body>
-  <div class="wrap">
-    <div class="top-bar">
-      <div class="brand-left">
-        <img src="./1796516596564.jpg" alt="Orin Travels Logo" />
-        <div>
-          <h2>অরিন এন্টারপ্রাইজ</h2>
-          <p>টিকিট ও সিট বুকিং</p>
-        </div>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <h1>ORIN TRAVELS</h1>
+        <p>Safe Journey... Always</p>
       </div>
-      <a class="back-link" href="./login.html">লগইন পেজ</a>
+      <button class="logout-btn" onclick="logoutPassenger()">লগআউট</button>
     </div>
 
-    <div class="user-pill" id="userInfo">যাত্রী তথ্য লোড হচ্ছে...</div>
+    <div class="passenger-box">
+      যাত্রী: <span id="pName">অতিথি যাত্রী</span> | মোবাইল: <span id="pPhone">---</span>
+    </div>
 
-    <div class="field">
-      <label>রুট নির্বাচন করুন</label>
-      <select id="routeSelect" onchange="updateSummary()">
-        <option value="গাইবান্ধা — ঢাকা (গাবতলী/কল্যাণপুর/মহাখালী)">গাইবান্ধা — ঢাকা (গাবতলী/কল্যাণপুর/মহাখালী)</option>
-        <option value="রংপুর — পীরগঞ্জ — গোবিন্দগঞ্জ — বগুড়া — ঢাকা">রংপুর — পীরগঞ্জ — গোবিন্দগঞ্জ — বগুড়া — ঢাকা</option>
-        <option value="হিলি — জয়পুরহাট — বগুড়া — সিরাজগঞ্জ — ঢাকা">হিলি — জয়পুরহাট — বগুড়া — সিরাজগঞ্জ — ঢাকা</option>
-        <option value="ঢাকা — সাভার — বাইপাইল — গাইবান্ধা">ঢাকা — সাভার — বাইপাইল — গাইবান্ধা</option>
+    <div class="form-group">
+      <label for="routeSelect">রুট নির্বাচন করুন</label>
+      <select id="routeSelect" onchange="updateFareDisplay(); renderSeats();"></select>
+    </div>
+
+    <div class="form-group">
+      <label for="journeyDate">যাত্রার তারিখ</label>
+      <input type="date" id="journeyDate" onchange="renderSeats();" />
+    </div>
+
+    <div class="form-group">
+      <label for="busShift">বাসের সময় / ধরন</label>
+      <select id="busShift">
+        <option value="সকাল ০৭:৩০ (নন-এসি)">সকাল ০৭:৩০ (নন-এসি)</option>
+        <option value="দুপুর ১২:০০ (এসি)">দুপুর ১২:০০ (এসি)</option>
+        <option value="রাত ০৯:৩০ (স্লিপার / এসি)">রাত ০৯:৩০ (স্লিপার / এসি)</option>
+        <option value="রাত ১১:০০ (নন-এসি)">রাত ১১:০০ (নন-এসি)</option>
       </select>
     </div>
 
-    <div class="field">
-      <label>যাত্রার তারিখ</label>
-      <input type="date" id="journeyDate" />
-    </div>
-
-    <div class="field">
-      <label>সিট পছন্দ করুন (একাধিক সিট সিলেক্ট করা যাবে)</label>
+    <div class="seat-section">
+      <label>সিট নির্বাচন করুন</label>
+      <div class="seat-legend">
+        <span>🟩 খালি</span>
+        <span>🟨 নির্বাচিত</span>
+        <span>🟥 বুকড</span>
+      </div>
       <div class="seat-grid" id="seatGrid"></div>
     </div>
 
-    <div class="summary-box" id="summaryBox">
-      নির্বাচিত সিট: কোনোটি নয়<br />
-      মোট ভাড়া: ০ টাকা
+    <div class="summary-box">
+      <div>নির্বাচিত সিট: <strong id="selectedSeatsText">কোনো সিট নেই</strong></div>
+      <div>প্রতি সিট ভাড়া: <strong id="unitFareText">৳০</strong></div>
+      <div class="total-fare">মোট ভাড়া: <span id="totalFareText">৳০</span></div>
     </div>
 
-    <button type="button" class="confirm-btn" onclick="confirmBooking()">টিকিট বুকিং নিশ্চিত করুন</button>
+    <div class="bkash-note">
+      <strong>bKash পেমেন্ট নির্দেশনা:</strong> মোট ভাড়া আমাদের নির্ধারিত bKash নম্বরে (<strong>01700-000000</strong> — Send Money/Payment) পাঠিয়ে নিচে আপনার bKash নম্বর ও TrxID দিন।
+    </div>
 
-    <div class="receipt" id="receiptBox"></div>
+    <div class="form-group">
+      <label for="bkashNumber">আপনার bKash নম্বর</label>
+      <input type="tel" id="bkashNumber" placeholder="01XXXXXXXXX" />
+    </div>
+
+    <div class="form-group">
+      <label for="trxId">bKash Transaction ID (TrxID)</label>
+      <input type="text" id="trxId" placeholder="যেমন: 8N7A6B5C4D" />
+    </div>
+
+    <button class="submit-btn" onclick="submitBooking()">বুকিং নিশ্চিত করুন</button>
+
+    <div class="status-msg" id="statusMsg"></div>
+
+    <div class="my-bookings">
+      <h2>আমার সাম্প্রতিক বুকিং</h2>
+      <div id="myBookingsList"></div>
+    </div>
   </div>
 
-  <script>
-    const FARE_PER_SEAT = 800;
-    const seats = ["A1","A2","A3","A4","B1","B2","B3","B4","C1","C2","C3","C4","D1","D2","D3","D4"];
-    const selectedSeats = new Set();
-
-    const rawUser = localStorage.getItem("orin_user");
-    const user = rawUser ? JSON.parse(rawUser) : null;
-    document.getElementById("userInfo").textContent = user && user.name
-      ? `যাত্রী: ${user.name} (${user.phone || "নম্বর নেই"})`
-      : "গেস্ট যাত্রী হিসেবে বুকিং চলছে (লগইন পেজ থেকে তথ্য সেভ করতে পারেন)";
-
-    const today = new Date().toISOString().split("T")[0];
-    document.getElementById("journeyDate").value = today;
-
-    const grid = document.getElementById("seatGrid");
-    seats.forEach((seat) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "seat-btn";
-      btn.textContent = seat;
-      btn.onclick = () => {
-        if (selectedSeats.has(seat)) {
-          selectedSeats.delete(seat);
-          btn.classList.remove("selected");
-        } else {
-          selectedSeats.add(seat);
-          btn.classList.add("selected");
-        }
-        updateSummary();
-      };
-      grid.appendChild(btn);
-    });
-
-    function updateSummary() {
-      const list = Array.from(selectedSeats);
-      const total = list.length * FARE_PER_SEAT;
-      document.getElementById("summaryBox").innerHTML =
-        `নির্বাচিত সিট: <strong>${list.length ? list.join(", ") : "কোনোটি নয়"}</strong><br />` +
-        `সিট প্রতি ভাড়া: ${FARE_PER_SEAT} টাকা<br />` +
-        `মোট ভাড়া: <strong>${total} টাকা</strong>`;
-    }
-
-    function confirmBooking() {
-      const list = Array.from(selectedSeats);
-      if (!list.length) {
-        alert("অনুগ্রহ করে অন্তত ১টি সিট নির্বাচন করুন।");
-        return;
-      }
-      const route = document.getElementById("routeSelect").value;
-      const date = document.getElementById("journeyDate").value;
-      const total = list.length * FARE_PER_SEAT;
-      const ticketCode = "ORIN-" + Math.floor(100000 + Math.random() * 900000);
-
-      const box = document.getElementById("receiptBox");
-      box.style.display = "block";
-      box.innerHTML =
-        `<strong>বুকিং রিকোয়েস্ট তৈরি হয়েছে!</strong><br />` +
-        `টিকিট কোড: <strong>${ticketCode}</strong><br />` +
-        `রুট: ${route}<br />` +
-        `তারিখ: ${date}<br />` +
-        `সিট: ${list.join(", ")}<br />` +
-        `মোট টাকা: <strong>${total} টাকা</strong>`;
-    }
-  </script>
+  <script src="./booking.js"></script>
 </body>
 </html>
