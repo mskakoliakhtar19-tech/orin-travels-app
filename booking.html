@@ -3,79 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orin Travels — টিকিট বুকিং</title>
+  <title>Orin Travels — টিকিট বুকিং ও কাউন্টার</title>
   <link rel="stylesheet" href="./booking.css" />
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div class="brand">
-        <h1>ORIN TRAVELS</h1>
-        <p>Safe Journey... Always</p>
+      <div class="brand-wrap">
+        <img src="./logo.png" alt="Orin Logo" class="brand-logo" />
+        <div class="brand">
+          <h1>ORIN TRAVELS</h1>
+          <p>Safe Journey... Always</p>
+        </div>
       </div>
       <button class="logout-btn" onclick="logoutPassenger()">লগআউট</button>
     </div>
 
     <div class="passenger-box">
-      যাত্রী: <span id="pName">অতিথি যাত্রী</span> | মোবাইল: <span id="pPhone">---</span>
+      <div>যাত্রী: <span id="pName">অতিথি যাত্রী</span></div>
+      <div>মোবাইল: <span id="pPhone">---</span></div>
     </div>
 
-    <div class="form-group">
-      <label for="routeSelect">রুট নির্বাচন করুন</label>
-      <select id="routeSelect" onchange="updateFareDisplay(); renderSeats();"></select>
+    <!-- আনকমন ৩টি কুইক নেভিগেশন বাটন -->
+    <div class="quick-nav">
+      <button type="button" class="nav-pill active" onclick="switchBookingTab('tabBook', this)">
+        🎫 টিকিট বুকিং
+      </button>
+      <button type="button" class="nav-pill" onclick="switchBookingTab('tabCounters', this)">
+        📞 কাউন্টার নম্বর
+      </button>
+      <button type="button" class="nav-pill" onclick="switchBookingTab('tabTickets', this)">
+        🧾 আমার টিকিট
+      </button>
     </div>
 
-    <div class="form-group">
-      <label for="journeyDate">যাত্রার তারিখ</label>
-      <input type="date" id="journeyDate" onchange="renderSeats();" />
-    </div>
-
-    <div class="form-group">
-      <label for="busShift">বাসের সময় / ধরন</label>
-      <select id="busShift">
-        <option value="সকাল ০৭:৩০ (নন-এসি)">সকাল ০৭:৩০ (নন-এসি)</option>
-        <option value="দুপুর ১২:০০ (এসি)">দুপুর ১২:০০ (এসি)</option>
-        <option value="রাত ০৯:৩০ (স্লিপার / এসি)">রাত ০৯:৩০ (স্লিপার / এসি)</option>
-        <option value="রাত ১১:০০ (নন-এসি)">রাত ১১:০০ (নন-এসি)</option>
-      </select>
-    </div>
-
-    <div class="seat-section">
-      <label>সিট নির্বাচন করুন</label>
-      <div class="seat-legend">
-        <span>🟩 খালি</span>
-        <span>🟨 নির্বাচিত</span>
-        <span>🟥 বুকড</span>
+    <!-- ট্যাব ১: টিকিট বুকিং -->
+    <div id="tabBook" class="tab-section active">
+      <div class="form-group">
+        <label for="busSelect">বাসের মডেল ও ধরন নির্বাচন করুন</label>
+        <select id="busSelect" onchange="onBusOrRouteChange()"></select>
       </div>
-      <div class="seat-grid" id="seatGrid"></div>
+
+      <div class="bus-badge">
+        <span id="busInfoText">Mercedes-Benz OF 1623 (নন-এসি)</span>
+        <strong id="busSeatCountText">মোট সিট: ৪০টি</strong>
+      </div>
+
+      <div class="form-group">
+        <label for="routeSelect">রুট নির্বাচন করুন</label>
+        <select id="routeSelect" onchange="onBusOrRouteChange()"></select>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="boardingPoint">উঠার কাউন্টার (Boarding)</label>
+          <select id="boardingPoint"></select>
+        </div>
+        <div class="form-group">
+          <label for="droppingPoint">নামার কাউন্টার (Dropping)</label>
+          <select id="droppingPoint"></select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="journeyDate">যাত্রার তারিখ</label>
+          <input type="date" id="journeyDate" onchange="renderSeats();" />
+        </div>
+        <div class="form-group">
+          <label for="busShift">ছাড়ার সময়</label>
+          <select id="busShift">
+            <option value="সকাল ০৭:৩০">সকাল ০৭:৩০</option>
+            <option value="দুপুর ১২:০০">দুপুর ১২:০০</option>
+            <option value="বিকেল ০৪:৩০">বিকেল ০৪:৩০</option>
+            <option value="রাত ০৯:৩০">রাত ০৯:৩০</option>
+            <option value="রাত ১১:০০">রাত ১১:০০</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="seat-section">
+        <div class="seat-top-bar">
+          <label style="margin:0;">পছন্দের সিট বাছাই করুন</label>
+          <button type="button" class="reset-seat-btn" onclick="resetSelectedSeats()">সিট রিসেট</button>
+        </div>
+
+        <div class="seat-legend">
+          <span>🟩 খালি</span>
+          <span>🟨 নির্বাচিত</span>
+          <span>🟥 বুকড</span>
+        </div>
+
+        <div class="driver-cabin">
+          <span>🚪 দরজা</span>
+          <span>🛞 ড্রাইভার কেবিন</span>
+        </div>
+
+        <div id="seatGrid"></div>
+      </div>
+
+      <div class="summary-box">
+        <div>নির্বাচিত সিট: <strong id="selectedSeatsText">কোনো সিট নেই</strong></div>
+        <div>প্রতি সিট ভাড়া: <strong id="unitFareText">৳০</strong></div>
+        <div class="total-fare">মোট পরিশোধযোগ্য ভাড়া: <span id="totalFareText">৳০</span></div>
+      </div>
+
+      <div class="bkash-note">
+        <strong>bKash পেমেন্ট নির্দেশনা:</strong> মোট ভাড়া আমাদের নির্ধারিত bKash নম্বরে (<strong id="merchantBkashText">01700-000000</strong>) পাঠিয়ে নিচে আপনার bKash নম্বর ও TrxID দিন।
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="bkashNumber">আপনার bKash নম্বর</label>
+          <input type="tel" id="bkashNumber" placeholder="01XXXXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label for="trxId">Transaction ID (TrxID)</label>
+          <input type="text" id="trxId" placeholder="8N7A6B5C4D" />
+        </div>
+      </div>
+
+      <button class="submit-btn" onclick="submitBooking()">বুকিং নিশ্চিত করুন</button>
+      <div class="status-msg" id="statusMsg"></div>
     </div>
 
-    <div class="summary-box">
-      <div>নির্বাচিত সিট: <strong id="selectedSeatsText">কোনো সিট নেই</strong></div>
-      <div>প্রতি সিট ভাড়া: <strong id="unitFareText">৳০</strong></div>
-      <div class="total-fare">মোট ভাড়া: <span id="totalFareText">৳০</span></div>
+    <!-- ট্যাব ২: কাউন্টার নম্বর ও সরাসরি কল বাটন -->
+    <div id="tabCounters" class="tab-section">
+      <div id="countersList"></div>
     </div>
 
-    <div class="bkash-note">
-      <strong>bKash পেমেন্ট নির্দেশনা:</strong> মোট ভাড়া আমাদের নির্ধারিত bKash নম্বরে (<strong>01700-000000</strong> — Send Money/Payment) পাঠিয়ে নিচে আপনার bKash নম্বর ও TrxID দিন।
-    </div>
-
-    <div class="form-group">
-      <label for="bkashNumber">আপনার bKash নম্বর</label>
-      <input type="tel" id="bkashNumber" placeholder="01XXXXXXXXX" />
-    </div>
-
-    <div class="form-group">
-      <label for="trxId">bKash Transaction ID (TrxID)</label>
-      <input type="text" id="trxId" placeholder="যেমন: 8N7A6B5C4D" />
-    </div>
-
-    <button class="submit-btn" onclick="submitBooking()">বুকিং নিশ্চিত করুন</button>
-
-    <div class="status-msg" id="statusMsg"></div>
-
-    <div class="my-bookings">
-      <h2>আমার সাম্প্রতিক বুকিং</h2>
+    <!-- ট্যাব ৩: আমার বুকিং টিকিট -->
+    <div id="tabTickets" class="tab-section">
       <div id="myBookingsList"></div>
     </div>
   </div>
