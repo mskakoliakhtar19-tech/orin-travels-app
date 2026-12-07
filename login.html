@@ -3,218 +3,55 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orin Travels — Sign In & Login</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: #062c1d;
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 16px;
-    }
-    .app-shell {
-      width: 100%;
-      max-width: 440px;
-      background: #0b3b28;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-    .banner-box {
-      position: relative;
-      width: 100%;
-      background: #052216;
-    }
-    .banner-box img {
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
-      display: block;
-    }
-    .brand-bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
-      background: #082e1f;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-    }
-    .brand-bar img {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #f59e0b;
-      background: #fff;
-    }
-    .brand-text h1 {
-      font-size: 18px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-    .brand-text p {
-      font-size: 12px;
-      color: #fbbf24;
-      margin-top: 2px;
-    }
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding: 14px 16px 0;
-    }
-    .mode-btn {
-      padding: 10px;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #134e36;
-      color: #d1fae5;
-    }
-    .mode-btn.active {
-      background: #f59e0b;
-      color: #062c1d;
-    }
-    .form-area {
-      padding: 16px;
-    }
-    .field {
-      margin-bottom: 12px;
-    }
-    .field label {
-      display: block;
-      font-size: 13px;
-      margin-bottom: 6px;
-      color: #d1fae5;
-    }
-    .field input {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.2);
-      background: #062418;
-      color: #ffffff;
-      font-size: 14px;
-    }
-    .submit-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 12px;
-      background: #10b981;
-      color: #042014;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 6px;
-    }
-    .status-msg {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      display: none;
-      background: rgba(255,255,255,0.08);
-    }
-  </style>
+  <title>Orin Travels — লগইন</title>
+  <link rel="stylesheet" href="./login.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <div class="banner-box">
-      <img src="./image_9cc09feb.jpg" alt="Orin Travels Route Banner" />
-    </div>
-
-    <div class="brand-bar">
-      <img src="./1796516596564.jpg" alt="Orin Travels Logo" />
+  <div class="login-card">
+    <div class="brand-box" onclick="handleLogoTap()">
+      <img src="./logo.png" alt="Orin Travels Logo" class="logo-circle" />
       <div class="brand-text">
         <h1>ORIN TRAVELS</h1>
         <p>অরিন এখন হাতের মুঠোয়</p>
       </div>
     </div>
 
-    <div class="mode-switch">
-      <button type="button" class="mode-btn active" id="tabPassenger" onclick="switchMode('passenger')">যাত্রী লগইন / সাইন-ইন</button>
-      <button type="button" class="mode-btn" id="tabAdmin" onclick="switchMode('admin')">অ্যাডমিন লগইন</button>
+    <div class="mode-tabs">
+      <button type="button" id="passengerTab" class="tab-btn active" onclick="switchMode('passenger')">
+        যাত্রী লগইন
+      </button>
+      <button type="button" id="adminTab" class="tab-btn" onclick="switchMode('admin')">
+        অ্যাডমিন লগইন
+      </button>
     </div>
 
-    <div class="form-area" id="passengerForm">
-      <div class="field">
-        <label>যাত্রীর নাম</label>
-        <input type="text" id="pName" placeholder="আপনার পুরো নাম লিখুন" />
+    <form id="passengerBox" class="passenger-panel-box active" onsubmit="passengerLogin(event)">
+      <div class="form-group">
+        <label for="passengerName">যাত্রীর নাম</label>
+        <input type="text" id="passengerName" placeholder="আপনার পুরো নাম লিখুন" />
       </div>
-      <div class="field">
-        <label>মোবাইল নম্বর</label>
-        <input type="tel" id="pPhone" placeholder="01XXXXXXXXX" />
+      <div class="form-group">
+        <label for="passengerPhone">মোবাইল নম্বর</label>
+        <input type="tel" id="passengerPhone" placeholder="01XXXXXXXXX" />
       </div>
-      <button type="button" class="submit-btn" onclick="handlePassengerLogin()">এগিয়ে যান (যাত্রী)</button>
-    </div>
+      <button type="submit" class="primary-btn">এগিয়ে যান (যাত্রী)</button>
+    </form>
 
-    <div class="form-area" id="adminForm" style="display:none;">
-      <div class="field">
-        <label>অ্যাডমিন ইউজারনেম</label>
-        <input type="text" id="aUser" placeholder="ইউজারনেম লিখুন" />
+    <form id="adminBox" class="admin-panel-box" onsubmit="adminLogin(event)">
+      <div class="form-group">
+        <label for="adminUser">অ্যাডমিন আইডি</label>
+        <input type="text" id="adminUser" placeholder="অ্যাডমিন আইডি লিখুন" />
       </div>
-      <div class="field">
-        <label>অ্যাডমিন পাসওয়ার্ড</label>
-        <input type="password" id="aPass" placeholder="পাসওয়ার্ড লিখুন" />
+      <div class="form-group">
+        <label for="adminPass">পাসওয়ার্ড</label>
+        <input type="password" id="adminPass" placeholder="পাসওয়ার্ড লিখুন" />
       </div>
-      <button type="button" class="submit-btn" onclick="handleAdminLogin()">অ্যাডমিন প্যানেলে প্রবেশ করুন</button>
-    </div>
+      <button type="submit" class="primary-btn">অ্যাডমিন প্যানেলে যান</button>
+    </form>
 
-    <div class="status-msg" id="statusBox"></div>
+    <div id="loginMsg" class="err-msg"></div>
   </div>
 
-  <script>
-    function switchMode(mode) {
-      const isPassenger = mode === 'passenger';
-      document.getElementById('tabPassenger').classList.toggle('active', isPassenger);
-      document.getElementById('tabAdmin').classList.toggle('active', !isPassenger);
-      document.getElementById('passengerForm').style.display = isPassenger ? 'block' : 'none';
-      document.getElementById('adminForm').style.display = isPassenger ? 'none' : 'block';
-      showStatus('');
-    }
-
-    function showStatus(text, isError = false) {
-      const box = document.getElementById('statusBox');
-      if (!text) {
-        box.style.display = 'none';
-        return;
-      }
-      box.style.display = 'block';
-      box.style.color = isError ? '#fca5a5' : '#6ee7b7';
-      box.textContent = text;
-    }
-
-    function handlePassengerLogin() {
-      const name = document.getElementById('pName').value.trim();
-      const phone = document.getElementById('pPhone').value.trim();
-      if (!name || phone.length < 11) {
-        showStatus('সঠিক নাম এবং ১১ ডিজিটের মোবাইল নম্বর দিন।', true);
-        return;
-      }
-      localStorage.setItem('orin_user', JSON.stringify({ role: 'passenger', name, phone }));
-      showStatus(`স্বাগতম ${name}! যাত্রী প্রোফাইল সংরক্ষিত হয়েছে। পরের ধাপে ট্রিপ বুকিং পেজ যুক্ত করা হবে।`);
-    }
-
-    function handleAdminLogin() {
-      const username = document.getElementById('aUser').value.trim();
-      const password = document.getElementById('aPass').value;
-      if (!username || !password) {
-        showStatus('অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড দিন।', true);
-        return;
-      }
-      if (username === 'Najmul' && password === 'nadim&najmul') {
-        localStorage.setItem('orin_user', JSON.stringify({ role: 'admin', username }));
-        showStatus('অ্যাডমিন লগইন সফল হয়েছে! পরের ধাপে অ্যাডমিন কন্ট্রোল ড্যাশবোর্ড যুক্ত করা হবে।');
-      } else {
-        showStatus('ভুল অ্যাডমিন ইউজারনেম বা পাসওয়ার্ড।', true);
-      }
-    }
-  </script>
+  <script src="./login.js"></script>
 </body>
 </html>
