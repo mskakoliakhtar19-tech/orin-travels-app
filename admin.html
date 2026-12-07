@@ -11,7 +11,7 @@
     <div class="top-bar">
       <div>
         <h1>ORIN ADMIN</h1>
-        <p>বুকিং ও ভাড়া নিয়ন্ত্রণ কেন্দ্র</p>
+        <p>বুকিং, রুট ও পেমেন্ট নিয়ন্ত্রণ কেন্দ্র</p>
       </div>
       <button class="btn btn-logout" onclick="logoutAdmin()">লগআউট</button>
     </div>
@@ -32,13 +32,23 @@
     </div>
 
     <div class="section-box">
+      <h2>bKash পেমেন্ট নম্বর আপডেট</h2>
+      <div class="form-row">
+        <label for="adminBkashInput">যাত্রীদের দেখানোর bKash নম্বর</label>
+        <input type="text" id="adminBkashInput" placeholder="017XXXXXXXX" />
+      </div>
+      <button class="btn btn-save" onclick="saveBkashNumber()">bKash নম্বর সেভ করুন</button>
+      <div class="msg-box" id="bkashMsg"></div>
+    </div>
+
+    <div class="section-box">
       <h2>রুটের ভাড়া পরিবর্তন করুন</h2>
       <div class="form-row">
         <label for="fareRouteSelect">রুট বেছে নিন</label>
         <select id="fareRouteSelect" onchange="loadSelectedFareInput()"></select>
       </div>
       <div class="form-row">
-        <label for="newFareInput">নতুন সিট ভাড়া (টাকায়)</label>
+        <label for="newFareInput">নতুন বেস সিট ভাড়া (টাকায়)</label>
         <input type="number" id="newFareInput" min="50" />
       </div>
       <button class="btn btn-save" onclick="updateRouteFare()">ভাড়া আপডেট করুন</button>
@@ -46,7 +56,33 @@
     </div>
 
     <div class="section-box">
+      <h2>নতুন রুট যুক্ত করুন</h2>
+      <div class="form-row">
+        <label for="newRouteName">রুটের নাম</label>
+        <input type="text" id="newRouteName" placeholder="যেমন: গাইবান্ধা – বগুড়া – ঢাকা" />
+      </div>
+      <div class="form-row">
+        <label for="newRouteFare">ভাড়া (টাকায়)</label>
+        <input type="number" id="newRouteFare" placeholder="700" />
+      </div>
+      <button class="btn btn-save" onclick="addNewRoute()">নতুন রুট যোগ করুন</button>
+      <div class="msg-box" id="newRouteMsg"></div>
+      <div id="manageRoutesList" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="section-box">
       <h2>যাত্রীদের বুকিং তালিকা</h2>
+      <div class="form-row">
+        <input type="text" id="bookingSearchInput" oninput="renderBookings()" placeholder="টিকিট আইডি, ফোন বা TrxID দিয়ে খুঁজুন..." />
+      </div>
+      <div class="form-row">
+        <select id="bookingStatusFilter" onchange="renderBookings()">
+          <option value="ALL">সব বুকিং</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
       <div id="adminBookingsList"></div>
     </div>
   </div>
