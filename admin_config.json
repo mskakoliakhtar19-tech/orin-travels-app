@@ -1,0 +1,12 @@
+{
+  "brandName": "ORIN TRAVELS",
+  "companyName": "অরিন এন্টারপ্রাইজ",
+  "taglineBn": "অরিন এখন হাতের মুঠোয়",
+  "taglineEn": "BEYOND YOUR DREAMS",
+  "adminBootstrap": {
+    "username": "Najmul",
+    "role": "admin",
+    "handoverEnabled": true,
+    "note": "Initial admin username is Najmul; password is stored securely via Firebase Secret / Cloud Function and can be transferred to a new admin."
+  }
+}
