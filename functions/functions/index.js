@@ -1,292 +1,100 @@
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
-const { defineSecret } = require("firebase-functions/params");
-const admin = require("firebase-admin");
-
-if (!admin.apps.length) {
-  admin.initializeApp();
-}
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+const admin = require('firebase-admin');
+if (!admin.apps.length) admin.initializeApp();
 const db = admin.firestore();
-
-// Firebase Secret: firebase functions:secrets:set ADMIN_INIT_PASSWORD (মান: nadim&najmul)
-const ADMIN_INIT_PASSWORD = defineSecret("ADMIN_INIT_PASSWORD");
-
-async function writeAuditLog(actorUid, actorRole, action, targetCollection, targetId, metadata = {}) {
-  await db.collection("auditLogs").add({
-    actorUid,
-    actorRole,
-    action,
-    targetCollection,
-    targetId,
-    metadata,
-    createdAt: admin.firestore.FieldValue.serverTimestamp(),
-  });
-}
-
+const ADMIN_INIT_PASSWORD = defineSecret('ADMIN_INIT_PASSWORD');
+const now = () => admin.firestore.FieldValue.serverTimestamp();
 async function assertAdmin(uid) {
-  const snap = await db.collection("users").doc(uid).get();
-  if (!snap.exists || snap.data().role !== "admin" || snap.data().isActive !== true) {
-    throw new HttpsError("permission-denied", "Only active admin can perform this action.");
-  }
+  const snap = await db.collection('users').doc(uid).get();
+  if (!snap.exists || snap.data().role !== 'admin' || snap.data().isActive !== true) throw new HttpsError('permission-denied', 'Active administrator access is required.');
   return snap.data();
 }
-
-// 1. Admin Login by Username ("Najmul") & Password ("nadim&najmul")
-exports.adminLoginWithCredentials = onCall(
-  { secrets: [ADMIN_INIT_PASSWORD] },
-  async (request) => {
-    if (!request.auth) {
-      throw new HttpsError("unauthenticated", "Sign in required first.");
-    }
-
-    const { username, password } = request.data || {};
-    const cleanUser = String(username || "").trim();
-    const cleanPass = String(password || "");
-
-    const adminAuthRef = db.collection("appConfig").doc("adminAuth");
-    const adminAuthSnap = await adminAuthRef.get();
-
-    let expectedUsername = "Najmul";
-    let expectedPassword = ADMIN_INIT_PASSWORD.value();
-
-    if (adminAuthSnap.exists && adminAuthSnap.data().username) {
-      expectedUsername = adminAuthSnap.data().username;
-    }
-    if (adminAuthSnap.exists && adminAuthSnap.data().accessCode) {
-      expectedPassword = adminAuthSnap.data().accessCode;
-    }
-
-    if (cleanUser !== expectedUsername || cleanPass !== expectedPassword) {
-      await writeAuditLog(request.auth.uid, "unknown", "FAILED_ADMIN_LOGIN", "users", request.auth.uid, {
-        attemptedUsername: cleanUser,
-      });
-      throw new HttpsError("permission-denied", "Invalid admin username or password.");
-    }
-
-    await db.collection("users").doc(request.auth.uid).set(
-      {
-        username: expectedUsername,
-        role: "admin",
-        isActive: true,
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
-
-    await writeAuditLog(request.auth.uid, "admin", "ADMIN_LOGIN_SUCCESS", "users", request.auth.uid, {
-      username: expectedUsername,
-    });
-
-    return {
-      success: true,
-      role: "admin",
-      username: expectedUsername,
-    };
-  }
-);
-
-// 2. Handover App Admin Ownership to Another Person
-exports.transferAdminOwnership = onCall(async (request) => {
-  if (!request.auth) {
-    throw new HttpsError("unauthenticated", "Authentication required.");
-  }
-
-  const currentAdmin = await assertAdmin(request.auth.uid);
-  const {
-    newAdminUid,
-    newAdminUsername,
-    newAdminPassword,
-    demoteCurrentAdmin = true,
-  } = request.data || {};
-
-  if (!newAdminUid || !newAdminUsername || !newAdminPassword) {
-    throw new HttpsError(
-      "invalid-argument",
-      "newAdminUid, newAdminUsername, and newAdminPassword are required."
-    );
-  }
-
-  const targetUserSnap = await db.collection("users").doc(newAdminUid).get();
-  if (!targetUserSnap.exists) {
-    throw new HttpsError("not-found", "Target user profile not found.");
-  }
-
-  await db.runTransaction(async (tx) => {
-    tx.set(
-      db.collection("appConfig").doc("adminAuth"),
-      {
-        username: String(newAdminUsername).trim(),
-        accessCode: String(newAdminPassword),
-        ownerUid: newAdminUid,
-        transferredFromUid: request.auth.uid,
-        transferredAt: admin.firestore.FieldValue.serverTimestamp(),
-      },
-      { merge: true }
-    );
-
-    tx.update(db.collection("users").doc(newAdminUid), {
-      username: String(newAdminUsername).trim(),
-      role: "admin",
-      isActive: true,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-
-    if (demoteCurrentAdmin && newAdminUid !== request.auth.uid) {
-      tx.update(db.collection("users").doc(request.auth.uid), {
-        role: "passenger",
-        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-    }
-  });
-
-  await writeAuditLog(
-    request.auth.uid,
-    currentAdmin.role,
-    "TRANSFER_ADMIN_OWNERSHIP",
-    "appConfig",
-    "adminAuth",
-    {
-      newAdminUid,
-      newAdminUsername: String(newAdminUsername).trim(),
-      demotedPreviousAdmin: Boolean(demoteCurrentAdmin),
-    }
-  );
-
-  return {
-    success: true,
-    newAdminUid,
-    newAdminUsername: String(newAdminUsername).trim(),
-  };
+async function audit(uid, action, target, details={}) {
+  await db.collection('auditLogs').add({actorUid:uid,action,target,details,createdAt:now()});
+}
+exports.adminLoginWithCredentials = onCall({secrets:[ADMIN_INIT_PASSWORD]}, async request => {
+  if (!request.auth) throw new HttpsError('unauthenticated','Sign in before administrator login.');
+  const {username,password}=request.data||{};
+  const config=await db.collection('appConfig').doc('adminAuth').get();
+  const expectedUsername=config.exists&&config.data().username?config.data().username:'ORIN_ADMIN';
+  const expectedPassword=config.exists&&config.data().accessCode?config.data().accessCode:ADMIN_INIT_PASSWORD.value();
+  if (!expectedPassword || String(username||'')!==expectedUsername || String(password||'')!==expectedPassword) throw new HttpsError('permission-denied','Invalid administrator credentials.');
+  const ref=db.collection('users').doc(request.auth.uid);
+  await ref.set({role:'admin',isActive:true,updatedAt:now()},{merge:true});
+  await audit(request.auth.uid,'ADMIN_LOGIN','users/'+request.auth.uid);
+  return {success:true,role:'admin'};
 });
-
-// 3. Update Payment Methods Collected from Counter / Gateway
-exports.updatePaymentSettings = onCall(async (request) => {
-  if (!request.auth) {
-    throw new HttpsError("unauthenticated", "Authentication required.");
+const ALLOWED_COLLECTIONS=new Set(['routes','counters','buses','schedules','fares','seatLayouts','notifications','refunds']);
+exports.adminCatalogAction=onCall(async request=>{
+  if(!request.auth) throw new HttpsError('unauthenticated','Sign-in required.');
+  await assertAdmin(request.auth.uid);
+  const {action}=request.data||{};
+  if(action==='saveRoute'||action==='saveCounter'){
+    const kind=action==='saveRoute'?'route':'counter';const data=request.data[kind];
+    if(!data||typeof data!=='object') throw new HttpsError('invalid-argument','Record data is required.');
+    if(kind==='route'&&(!String(data.from||'').trim()||!String(data.to||'').trim()||!Number.isFinite(Number(data.fare)))) throw new HttpsError('invalid-argument','Origin, destination and proposed fare are required.');
+    if(kind==='counter'&&!String(data.name||'').trim()) throw new HttpsError('invalid-argument','Counter name is required.');
+    const collection=kind==='route'?'routes':'counters';const ref=db.collection(collection).doc();
+    const record={...data,status:kind==='route'?'pending':undefined,createdBy:request.auth.uid,createdAt:now(),updatedAt:now()};
+    if(kind==='route'){record.status='pending';record.fareStatus='pending';record.distance=null;record.duration=null;}
+    else{record.phoneStatus='pending';record.addressStatus='pending';}
+    await ref.set(record);await audit(request.auth.uid,'CREATE_'+kind.toUpperCase(),collection+'/'+ref.id);return {id:ref.id};
   }
-  const adminUser = await assertAdmin(request.auth.uid);
-
-  const { paymentConfig } = request.data || {};
-  if (!paymentConfig || typeof paymentConfig !== "object") {
-    throw new HttpsError("invalid-argument", "paymentConfig object is required.");
+  if(action==='approveRoute'){
+    const id=String(request.data.routeId||'');if(!id)throw new HttpsError('invalid-argument','routeId required.');
+    const ref=db.collection('routes').doc(id);const snap=await ref.get();if(!snap.exists)throw new HttpsError('not-found','Route not found.');
+    const data=snap.data();if(!Number.isFinite(Number(data.fare))||Number(data.fare)<=0)throw new HttpsError('failed-precondition','A valid fare must be configured and verified before route activation.');
+    await ref.update({status:'active',fareStatus:'verified',fareVerifiedBy:request.auth.uid,fareVerifiedAt:now(),updatedAt:now()});await audit(request.auth.uid,'APPROVE_ROUTE',id);return {success:true};
   }
-
-  await db.collection("appConfig").doc("paymentSettings").set(
-    {
-      ...paymentConfig,
-      updatedBy: request.auth.uid,
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    },
-    { merge: true }
-  );
-
-  await writeAuditLog(
-    request.auth.uid,
-    adminUser.role,
-    "UPDATE_PAYMENT_SETTINGS",
-    "appConfig",
-    "paymentSettings",
-    { updatedBy: request.auth.uid }
-  );
-
-  return { success: true };
+  if(action==='verifyCounterPhone'){
+    const id=String(request.data.counterId||'');if(!id)throw new HttpsError('invalid-argument','counterId required.');
+    const ref=db.collection('counters').doc(id);const snap=await ref.get();if(!snap.exists)throw new HttpsError('not-found','Counter not found.');
+    if(!/^\+?[0-9][0-9\s-]{7,16}$/.test(String(snap.data().phone||'')))throw new HttpsError('failed-precondition','A valid counter phone number is required.');
+    await ref.update({phoneStatus:'verified',phoneVerifiedBy:request.auth.uid,phoneVerifiedAt:now(),updatedAt:now()});await audit(request.auth.uid,'VERIFY_COUNTER_PHONE',id);return {success:true};
+  }
+  throw new HttpsError('invalid-argument','Unsupported administrator action.');
 });
-
-// 4. Book Bus Seats Safely
-exports.bookOrinEnterpriseSeats = onCall(async (request) => {
-  if (!request.auth) {
-    throw new HttpsError("unauthenticated", "Authentication required to book tickets.");
-  }
-
-  const {
-    tripId,
-    seats,
-    passengerName,
-    passengerPhone,
-    boardingPoint,
-    droppingPoint,
-  } = request.data || {};
-
-  if (
-    !tripId ||
-    !Array.isArray(seats) ||
-    seats.length === 0 ||
-    !passengerName ||
-    !passengerPhone ||
-    !boardingPoint ||
-    !droppingPoint
-  ) {
-    throw new HttpsError("invalid-argument", "All booking fields and seats are required.");
-  }
-
-  const cleanSeats = [...new Set(seats.map((s) => String(s).trim()).filter(Boolean))];
-  if (cleanSeats.length === 0) {
-    throw new HttpsError("invalid-argument", "At least one seat number is required.");
-  }
-
-  const tripRef = db.collection("trips").doc(tripId);
-  const ticketRef = db.collection("tickets").doc();
-
-  return await db.runTransaction(async (tx) => {
-    const tripSnap = await tx.get(tripRef);
-    if (!tripSnap.exists) {
-      throw new HttpsError("not-found", "Trip not found.");
-    }
-
-    const trip = tripSnap.data();
-    if (trip.status === "cancelled" || trip.status === "completed") {
-      throw new HttpsError("failed-precondition", "Trip is not open for booking.");
-    }
-
-    const totalSeats = Number(trip.totalSeats);
-    if (!Number.isInteger(totalSeats) || totalSeats <= 0) {
-      throw new HttpsError("failed-precondition", "Total seat count is not yet verified.");
-    }
-
-    const farePerSeat = Number(trip.farePerSeat);
-    if (!Number.isFinite(farePerSeat) || farePerSeat <= 0) {
-      throw new HttpsError("failed-precondition", "Seat fare is not configured.");
-    }
-
-    const bookedSeats = Array.isArray(trip.bookedSeats) ? trip.bookedSeats : [];
-    for (const seat of cleanSeats) {
-      if (bookedSeats.includes(seat)) {
-        throw new HttpsError("already-exists", `Seat ${seat} is already booked.`);
-      }
-    }
-
-    const totalAmount = farePerSeat * cleanSeats.length;
-
-    tx.update(tripRef, {
-      bookedSeats: admin.firestore.FieldValue.arrayUnion(...cleanSeats),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-
-    tx.set(ticketRef, {
-      companyName: "অরিন এন্টারপ্রাইজ",
-      userId: request.auth.uid,
-      tripId,
-      routeTitle: trip.routeTitle || "",
-      busModel: trip.busModel || "",
-      busCategory: trip.busCategory || "",
-      journeyDate: trip.journeyDate || "",
-      departureTime: trip.departureTime || "",
-      passengerName: String(passengerName).trim(),
-      passengerPhone: String(passengerPhone).trim(),
-      boardingPoint: String(boardingPoint).trim(),
-      droppingPoint: String(droppingPoint).trim(),
-      seats: cleanSeats,
-      farePerSeat,
-      amount: totalAmount,
-      paymentStatus: "unpaid",
-      ticketStatus: "reserved",
-      createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    });
-
-    return {
-      ticketId: ticketRef.id,
-      seats: cleanSeats,
-      farePerSeat,
-      amount: totalAmount,
-    };
+exports.reserveSeats=onCall(async request=>{
+  if(!request.auth)throw new HttpsError('unauthenticated','Sign-in required to reserve seats.');
+  const {scheduleId,seats,passengerName,passengerPhone,boardingPoint,droppingPoint}=request.data||{};
+  const clean=[...new Set((Array.isArray(seats)?seats:[]).map(x=>String(x).trim()).filter(Boolean))];
+  if(!scheduleId||!clean.length||clean.length>6||!passengerName||!passengerPhone||!boardingPoint||!droppingPoint)throw new HttpsError('invalid-argument','Provide schedule, 1–6 unique seats and passenger details.');
+  const scheduleRef=db.collection('schedules').doc(String(scheduleId));const bookingRef=db.collection('bookings').doc();const expiry=Date.now()+10*60*1000;
+  await db.runTransaction(async tx=>{
+    const scheduleSnap=await tx.get(scheduleRef);if(!scheduleSnap.exists)throw new HttpsError('not-found','Schedule not found.');
+    const schedule=scheduleSnap.data();if(schedule.status!=='active')throw new HttpsError('failed-precondition','This schedule is not open for booking.');
+    const routeSnap=await tx.get(db.collection('routes').doc(String(schedule.routeId||'')));
+    if(!routeSnap.exists||routeSnap.data().status!=='active'||routeSnap.data().fareStatus!=='verified')throw new HttpsError('failed-precondition','Route and fare are not administrator-approved.');
+    const fare=Number(schedule.fare??routeSnap.data().fare);if(!Number.isFinite(fare)||fare<=0)throw new HttpsError('failed-precondition','Verified fare is unavailable.');
+    const seatRefs=clean.map(seat=>scheduleRef.collection('seatReservations').doc(seat));
+    const seatSnaps=[];for(const ref of seatRefs)seatSnaps.push(await tx.get(ref));
+    for(let i=0;i<seatSnaps.length;i++){const snap=seatSnaps[i];if(snap.exists&&snap.data().status==='booked')throw new HttpsError('already-exists',`Seat ${clean[i]} is already booked.`);if(snap.exists&&snap.data().status==='held'&&Number(snap.data().expiresAt)>Date.now())throw new HttpsError('already-exists',`Seat ${clean[i]} is temporarily reserved.`);}
+    for(let i=0;i<seatRefs.length;i++)tx.set(seatRefs[i],{status:'held',bookingId:bookingRef.id,userId:request.auth.uid,expiresAt:expiry,updatedAt:now()});
+    tx.set(bookingRef,{bookingId:bookingRef.id,userId:request.auth.uid,scheduleId:String(scheduleId),routeId:String(schedule.routeId),routeName:`${routeSnap.data().from||'Dhaka'} – ${routeSnap.data().to||''}`,busId:schedule.busId||null,busName:schedule.busName||null,journeyDate:schedule.journeyDate||null,seats:clean,passengerName:String(passengerName).trim(),passengerPhone:String(passengerPhone).trim(),boardingPoint:String(boardingPoint).trim(),droppingPoint:String(droppingPoint).trim(),farePerSeat:fare,totalAmount:fare*clean.length,paymentStatus:'pending',bookingStatus:'reserved',holdExpiresAt:admin.firestore.Timestamp.fromMillis(expiry),createdAt:now()});
   });
+  return {bookingId:bookingRef.id,expiresAt:expiry,paymentStatus:'pending'};
+});
+exports.recordVerifiedPayment=onCall(async request=>{
+  if(!request.auth)throw new HttpsError('unauthenticated','Authentication required.');
+  await assertAdmin(request.auth.uid);
+  const {bookingId,provider,providerReference,amount}=request.data||{};
+  if(!bookingId||!provider||!providerReference||!Number.isFinite(Number(amount)))throw new HttpsError('invalid-argument','Verified provider transaction information is required.');
+  const ref=db.collection('bookings').doc(String(bookingId));
+  await db.runTransaction(async tx=>{
+    const snap=await tx.get(ref);if(!snap.exists)throw new HttpsError('not-found','Booking not found.');const b=snap.data();
+    if(b.paymentStatus==='paid')throw new HttpsError('already-exists','Booking is already paid.');
+    if(Number(amount)!==Number(b.totalAmount))throw new HttpsError('failed-precondition','Payment amount does not match booking total.');
+    const sref=db.collection('schedules').doc(b.scheduleId);const refs=b.seats.map(s=>sref.collection('seatReservations').doc(s));const snaps=[];for(const r of refs)snaps.push(await tx.get(r));
+    if(snaps.some(x=>!x.exists||x.data().bookingId!==bookingId||x.data().status!=='held'))throw new HttpsError('failed-precondition','Seat hold expired or no longer belongs to this booking.');
+    tx.update(ref,{paymentStatus:'paid',bookingStatus:'confirmed',paymentProvider:String(provider),providerReference:String(providerReference),paidAt:now(),updatedAt:now()});for(const r of refs)tx.update(r,{status:'booked',updatedAt:now()});
+  });
+  await audit(request.auth.uid,'RECORD_VERIFIED_PAYMENT',bookingId,{provider:String(provider)});return {success:true};
+});
+exports.transferAdminOwnership=onCall(async request=>{
+  if(!request.auth)throw new HttpsError('unauthenticated','Authentication required.');await assertAdmin(request.auth.uid);
+  const {newAdminUid,newAdminUsername,demoteCurrentAdmin=true}=request.data||{};if(!newAdminUid||!newAdminUsername)throw new HttpsError('invalid-argument','New administrator uid and username are required.');
+  const target=db.collection('users').doc(String(newAdminUid));const snap=await target.get();if(!snap.exists)throw new HttpsError('not-found','Target user profile not found.');
+  await db.runTransaction(async tx=>{tx.update(target,{username:String(newAdminUsername).trim(),role:'admin',isActive:true,updatedAt:now()});if(demoteCurrentAdmin&&newAdminUid!==request.auth.uid)tx.update(db.collection('users').doc(request.auth.uid),{role:'passenger',updatedAt:now()});});
+  await audit(request.auth.uid,'TRANSFER_ADMIN_OWNERSHIP',String(newAdminUid));return {success:true};
 });

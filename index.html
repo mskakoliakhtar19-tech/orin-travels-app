@@ -1,15 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=./login.html" />
-  <title>Orin Travels</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#073b2d" />
+  <meta name="description" content="ORIN TRAVELS — অরিন এখন হাতের মুঠোয়। Discover routes, counters and verified bus schedules in Bangladesh." />
+  <title>ORIN TRAVELS — অরিন এখন হাতের মুঠোয়</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+  <script defer src="firebase-config.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <p>লগইন পেজে নিয়ে যাওয়া হচ্ছে... <a href="./login.html">এখানে চাপুন</a></p>
-  <script>
-    window.location.replace("./login.html");
-  </script>
+  <div id="splash" class="splash" aria-label="ORIN TRAVELS loading">
+    <div class="splash-photo"></div><div class="splash-shade"></div>
+    <div class="splash-content"><div class="brand-mark large">O<span>✦</span></div><p class="eyebrow">A JOURNEY, MADE BETTER</p><h1>ORIN TRAVELS</h1><p class="bangla">অরিন এখন হাতের মুঠোয়।</p><p class="splash-note">Safe Journey... Always</p><div class="loader"><i></i></div></div>
+  </div>
+  <div id="app" class="app-shell" hidden>
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="ORIN TRAVELS home"><span class="brand-mark">O<span>✦</span></span><span class="brand-copy"><b>ORIN</b><small>TRAVELS · বাংলাদেশ</small></span></a>
+      <div class="top-actions"><button class="icon-btn" id="notificationBtn" aria-label="Notifications">♧<i class="status-dot"></i></button><button id="profileTop" class="avatar" aria-label="Profile">O</button></div>
+    </header>
+    <main id="view" class="view"></main>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button data-tab="home" class="nav-item active"><span>⌂</span><small>HOME</small></button>
+      <button data-tab="routes" class="nav-item"><span>⌁</span><small>ROUTES</small></button>
+      <button data-tab="tickets" class="nav-item"><span>▤</span><small>MY TICKETS</small></button>
+      <button data-tab="counters" class="nav-item"><span>⌖</span><small>COUNTERS</small></button>
+      <button data-tab="profile" class="nav-item"><span>◉</span><small>PROFILE</small></button>
+    </nav>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="modalRoot"></div>
+  </div>
 </body>
 </html>
